@@ -66,6 +66,18 @@
       "updated": "2026-09-25"
     },
     {
+      "title": "Hypothermia ECMO Rewarming",
+      "url": "/talks/hypothermia-ecmo-rewarming/",
+      "emoji": "🧊",
+      "category": "Trauma & Acute Care",
+      "blurb": "The patient in hypothermic arrest who comes to the OR for femoral V-A ECMO: what cold does to each organ, how to set up before the pump, what to do on it, and when to stop.",
+      "tags": [
+        "chalk talk",
+        "ECMO"
+      ],
+      "updated": "2026-11-30"
+    },
+    {
       "title": "Local Anesthetics: Selection and Dosing",
       "url": "/talks/local-anesthetics/",
       "emoji": "💉",

@@ -3,7 +3,7 @@
 // fresh whenever there's a connection (so new cards show up right away) and fall back
 // to the saved copy offline. PDFs and icons are served from the saved copy and refreshed
 // in the background.
-const VERSION = "f511cf24978a";
+const VERSION = "def11f991898";
 const CACHE = "bootcamp-" + VERSION;
 const PRECACHE = [
   "/",
@@ -27,6 +27,7 @@ const PRECACHE = [
   "/skills/skills.json",
   "/talks/fresh-gas-flow/",
   "/talks/general-anesthetic-case-flow/",
+  "/talks/hypothermia-ecmo-rewarming/",
   "/talks/intoxicated-patient/",
   "/talks/intro-ct-rotation/",
   "/talks/local-anesthetics/",
