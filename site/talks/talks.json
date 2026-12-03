@@ -50,6 +50,12 @@
       "version": "1790376654-4dc9"
     },
     {
+      "name": "mt-nd4-volatile-anesthetics",
+      "slug": "a3430f33-0ed7-4970-ad98-a564a0561e60",
+      "short": "MAJBt8cFAWSYQpHgMgbiab",
+      "version": "1796329368-21c6"
+    },
+    {
       "name": "nerve-block-additives",
       "slug": "0ceb586b-5493-4218-8b90-8821fd6daa6f",
       "short": "2bXhWLy1AAvwqVzCscdQNa",
@@ -117,6 +123,7 @@
     "DUKY4k6S8vHBULU83bTb6n": "/handouts/sid-hepatic-resection.pdf",
     "RnnyZPHmyLT9GEqcgYuXQn": "/handouts/spinal-anesthesia-one-pager.pdf",
     "P7UfBktxmFJrXdHLGBxAGR": "/talks/local-anesthetics/",
-    "HQY73r69La29ZuygkA5Y42": "/handouts/hypothermia-ecmo-rewarming.pdf"
+    "HQY73r69La29ZuygkA5Y42": "/handouts/hypothermia-ecmo-rewarming.pdf",
+    "TGiXmYZttyBhNsXf5iejxj": "/handouts/mt-nd4-volatile-anesthetics.pdf"
   }
 }

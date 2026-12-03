@@ -199,6 +199,25 @@
       "updated": "2026-09-25"
     },
     {
+      "title": "MT-ND4 and Volatile Anesthetics",
+      "url": "/talks/mt-nd4-volatile-anesthetics/",
+      "emoji": "🧬",
+      "category": "Inhaled Agents & the Machine",
+      "blurb": "A mitochondrial DNA variant, MT-ND4 m.11232T>C, linked to severe brain injury after routine sevoflurane anesthesia in patients with maternal Venezuelan ancestry: who to ask, what to avoid, how to run the anesthetic, and what an event looks like.",
+      "tags": [
+        "chalk talk",
+        "interactive",
+        "board questions"
+      ],
+      "updated": "2026-12-03",
+      "links": [
+        {
+          "label": "Handout PDF",
+          "url": "/handouts/mt-nd4-volatile-anesthetics.pdf"
+        }
+      ]
+    },
+    {
       "title": "Strong Ion Difference in the OR",
       "url": "/talks/strong-ion-difference/",
       "emoji": "⚗️",

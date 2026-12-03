@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en" class="bc-talk talk-mt-nd4-volatile-anesthetics">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MT-ND4 and Volatile Anesthetics: Chalk Talk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314201d'/><path d='M4 22h5l2-12h9l2 12h6' fill='none' stroke='%23e8c547' stroke-width='3' stroke-linejoin='round'/></svg>">
+<style>
+/* Anesthesia Bootcamp talk format: the same palette and type as anesthesiabootcamp.com
+   (site/assets/theme.css), under the variable names that file maps, so the page looks the
+   same here and when it is copied onto the site.
+   VOICE: clinical, calm, teach-at-the-head-of-the-bed
+   IDEA: one question at preop changes the whole anesthetic
+   PICTURE: a family tree, complex I in the electron transport chain, and a timeline where the trouble starts after the case
+   COLOUR/TYPE: site green for inheritance and safe choices, amber for the volatile and the event; Newsreader, IBM Plex Sans, IBM Plex Mono
+   LAYOUT: brand header with the trace, sticky pill tabs over one reading column; drawings in full-width board panels */
+:root{
+  --bg:#f5f3ee; --panel:#fffefb; --chalk:#eeebe4; --ink:#14201d; --ink-2:#36423f; --muted:#5d6764; --line:#dcd8cf;
+  --accent:#0e6b5c; --accent-soft:#e2efe9; --trace:#c99a12; --trace-soft:#f6efd9;
+  --warn:#9a5a00; --warn-soft:#f7eddb; --bad:#a8322d; --bad-soft:#f7e3e1; --good:#2f7a3f; --good-soft:#e3f1e5;
+  --blue:#1d5fa8; --blue-soft:#e5eef8;
+  --f-display:"Newsreader",Georgia,serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --radius:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --panel:#161e1c; --chalk:#1b2422; --ink:#e7ece9; --ink-2:#c3ccc8; --muted:#97a39f; --line:#27322f;
+  --accent:#5cc3a8; --accent-soft:#1b2d28; --trace:#e8c547; --trace-soft:#2a2614;
+  --warn:#e6b54f; --warn-soft:#35290f; --bad:#f08a80; --bad-soft:#3a1c1a; --good:#7fcf8c; --good-soft:#1b3322;
+  --blue:#8ab4ef; --blue-soft:#1a2a3d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --panel:#161e1c; --chalk:#1b2422; --ink:#e7ece9; --ink-2:#c3ccc8; --muted:#97a39f; --line:#27322f;
+  --accent:#5cc3a8; --accent-soft:#1b2d28; --trace:#e8c547; --trace-soft:#2a2614;
+  --warn:#e6b54f; --warn-soft:#35290f; --bad:#f08a80; --bad-soft:#3a1c1a; --good:#7fcf8c; --good-soft:#1b3322;
+  --blue:#8ab4ef; --blue-soft:#1a2a3d; color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f-body);margin:0;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:28px 72px}
+a{color:var(--accent)}
+header.top{display:grid;gap:0}
+.brand{display:flex;align-items:center;gap:10px;font:500 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+.brand svg{width:26px;height:26px;flex:none}
+.kicker{font:500 12px/1.3 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:40px 0 12px}
+h1{font:600 clamp(2.1rem,5.5vw,3.2rem)/1.05 var(--f-display);letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+.lede{color:var(--muted);max-width:64ch;margin:0;font-size:1.05rem;text-wrap:pretty}
+.trace{display:block;width:100%;height:56px;margin:26px 0 0;overflow:visible}
+.trace path{fill:none;stroke:var(--trace);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:2600;stroke-dashoffset:0}
+.trace line{stroke:var(--line);stroke-width:1}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13.5px var(--f-body);cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{border-color:var(--muted)}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs button:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.tab{padding-top:28px;display:grid;gap:18px}
+h2{font:600 1.85rem/1.15 var(--f-display);letter-spacing:-.01em;margin:0;text-wrap:balance}
+h3{font:500 12px/1.3 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 0;display:flex;align-items:center;gap:12px}
+h3::after{content:"";height:1px;background:var(--line);flex:1}
+p{margin:0;max-width:68ch;text-wrap:pretty}
+ul,ol{margin:0;padding-left:1.25em;display:grid;gap:5px;max-width:70ch}
+.board{background:var(--chalk);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0;display:grid;gap:10px}
+.board svg{display:block;width:100%;height:auto}
+.board figcaption{font-size:13.5px;color:var(--muted)}
+.say{background:var(--trace-soft);border-left:4px solid var(--trace);border-radius:10px;padding:12px 16px;font-size:17px;font-style:italic;max-width:70ch}
+.say b{color:var(--accent);font-style:normal}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:10px;padding:12px 16px;max-width:74ch}
+.note.bad{background:var(--bad-soft);border-left-color:var(--bad)}
+.note.good{background:var(--good-soft);border-left-color:var(--good)}
+.note.cold{background:var(--accent-soft);border-left-color:var(--accent)}
+.note>strong:first-child{display:block;font:500 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font:500 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--chalk);padding-block:11px}
+tr:last-child td{border-bottom:none}
+.mono,td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:grid;gap:8px;align-content:start}
+.tag{display:inline-block;font:600 11px/1 var(--f-body);padding:4px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);justify-self:start}
+.tag.w{background:var(--warn-soft);color:var(--warn)}.tag.b{background:var(--bad-soft);color:var(--bad)}.tag.g{background:var(--good-soft);color:var(--good)}
+td .tag{margin-right:4px;vertical-align:1px}
+.ctrl{display:grid;gap:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:500 14px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button:hover{border-color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:0}
+.steps>li{counter-increment:s;position:relative;padding:11px 4px 11px 46px;border-bottom:1px solid var(--line)}
+.steps>li:last-child{border-bottom:0}
+.steps>li::before{content:counter(s);position:absolute;left:4px;top:10px;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font:500 13px/28px var(--f-mono);text-align:center}
+.sub{font-size:14.5px;color:var(--muted)}
+/* Board questions: stem, choices always visible, answer behind "Reveal answer".
+   On the site, assets/quiz.js turns each one into tap-to-answer. */
+.q{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:16px 18px 12px}
+.qmeta{font:500 11px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.qstem{font-weight:600;margin:0 0 10px;max-width:none}
+ol.opts{margin:0 0 10px;padding-left:26px;gap:4px;max-width:none}
+ol.opts li{padding-left:4px}
+.q details summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:15px;padding:6px 0;min-height:32px}
+.q details p{margin:6px 0 4px;max-width:none}
+.src li{font-size:14.5px}
+footer.site{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;color:var(--muted);font-size:.9rem}
+.s-ink{stroke:var(--ink);fill:none}.s-mut{stroke:var(--muted);fill:none}
+.t{fill:var(--ink);font-family:var(--f-body);font-size:13px}
+.tm{fill:var(--muted);font-family:var(--f-body);font-size:11.5px}
+.tb{fill:var(--ink);font-family:var(--f-body);font-size:13px;font-weight:600}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8em;font:500 10.5px/1.6 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  section.tab{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .trace path{stroke-dashoffset:2600;animation:draw 2.6s cubic-bezier(.3,.6,.2,1) .15s forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!-- bootcamp-theme -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/assets/theme.js?v=1fef7ce5dc"></script>
+<link rel="stylesheet" href="/assets/theme.css?v=1fef7ce5dc">
+<script src="/assets/quiz.js?v=1fef7ce5dc" defer></script>
+<!-- /bootcamp-theme -->
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="https://anesthesiabootcamp.com">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" opacity=".12"/><path d="M4 22h5l2-12h9l2 12h6" fill="none" stroke="var(--trace)" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <span>Anesthesia Bootcamp</span>
+  </a>
+  <p class="kicker">OR chalk talk · Complications &amp; Management · All levels</p>
+  <h1>MT-ND4 and Volatile Anesthetics: Chalk Talk</h1>
+  <p class="lede">A mitochondrial DNA variant, <i>MT-ND4</i> m.11232T&gt;C, is linked to severe brain injury after routine sevoflurane anesthesia in healthy children and young adults with maternal Venezuelan ancestry. Who to ask, what to avoid, how to run the anesthetic, and what an event looks like. Built from the ASA/SPA, CAS and European statements and the 2026 literature, checked 3 December 2026. The advice is precautionary and still changing. <a href="/handouts/mt-nd4-volatile-anesthetics.pdf">One-page printable handout</a>.</p>
+  <svg class="trace" viewBox="0 0 1040 56" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" y1="50" x2="1040" y2="50"/>
+    <path d="M0 50 H40 C46 50 48 12 58 10 L150 6 C156 6 158 50 166 50 H230 C236 50 238 12 248 10 L340 6 C346 6 348 50 356 50 H420 C426 50 428 12 438 10 L530 6 C536 6 538 50 546 50 H610 C616 50 618 12 628 10 L720 6 C726 6 728 50 736 50 H800 C806 50 808 12 818 10 L910 6 C916 6 918 50 926 50 H1040"/>
+  </svg>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Talk sections">
+  <button role="tab" id="t-why" aria-controls="why" aria-selected="true">1 · Why it matters</button>
+  <button role="tab" id="t-variant" aria-controls="variant" aria-selected="false">2 · The variant</button>
+  <button role="tab" id="t-mech" aria-controls="mech" aria-selected="false">3 · Mechanism</button>
+  <button role="tab" id="t-screen" aria-controls="screen" aria-selected="false">4 · Screen &amp; test</button>
+  <button role="tab" id="t-plan" aria-controls="plan" aria-selected="false">5 · Plan the anesthetic</button>
+  <button role="tab" id="t-event" aria-controls="event" aria-selected="false">6 · Recognize &amp; respond</button>
+  <button role="tab" id="t-unknown" aria-controls="unknown" aria-selected="false">7 · What we don't know</button>
+  <button role="tab" id="t-draw" aria-controls="draw" aria-selected="false">Whiteboard</button>
+  <button role="tab" id="t-board" aria-controls="board" aria-selected="false">Board questions</button>
+  <button role="tab" id="t-src" aria-controls="src" aria-selected="false">Sources</button>
+</nav>
+
+<!-- ============ 1 WHY ============ -->
+<section class="tab" id="why" role="tabpanel" aria-labelledby="t-why">
+  <h2>A routine anesthetic, then a patient who doesn't wake up</h2>
+  <p class="say">"Healthy kid, short case, sevoflurane, nothing odd on the monitors. The trouble starts <b>after the case is over</b>: they don't wake up."</p>
+
+  <figure class="board">
+    <svg id="tl" viewBox="0 28 640 162" role="img" aria-label="Timeline: uneventful case under a volatile agent, then failure to wake over hours, lactic acidosis, seizures and abnormal brain imaging"></svg>
+    <figcaption>The intraoperative course is uneventful. Malignant hyperthermia declares itself during the case; this does not.</figcaption>
+  </figure>
+
+  <div class="two">
+    <div class="card"><span class="tag">What has been reported</span><ul>
+      <li>About <b>36 to 40 cases</b> worldwide since 2021 (ASA/SPA, January 2026: about 36, with 6 in the US and 8 in Europe; Diehl, April 2026: about 40).</li>
+      <li><b>Sevoflurane</b> was the agent in nearly all of them.</li>
+      <li>Mostly previously healthy children having minor procedures. One adult, age 20, has been published.</li>
+      <li>Many affected families trace to <b>Carabobo state</b>, Venezuela.</li></ul></div>
+    <div class="card"><span class="tag w">What changed in 2026</span><ul>
+      <li>ASA/SPA (January), CAS and European societies (March) issued statements.</li>
+      <li>The primary study appeared in <i>Anesthesiology</i> (Sanz-Pons).</li>
+      <li><b>FDA alert</b>, 2 July: investigating sevoflurane and other general anesthetics.</li>
+      <li>A European regulatory safety review is under way, per the Spanish agency's 30 November notice as reported in the press.</li>
+      <li>First systematic review (Macola, November) and first national-society recommendations (SEDAR, Spain).</li></ul></div>
+  </div>
+
+  <div class="note cold"><strong>How sure are we?</strong>The link is strong for a rare condition: the same syndrome on three continents, a clear tie to anesthetic exposure, a mechanism shown in patient cells, and affected patients who later did fine with intravenous anesthesia. It is not a controlled study. The CAS says no formal evidence-based guideline can be issued yet, so every recommendation in this talk is precautionary.</div>
+</section>
+
+<!-- ============ 2 VARIANT ============ -->
+<section class="tab" id="variant" role="tabpanel" aria-labelledby="t-variant" hidden>
+  <h2>One letter in mitochondrial DNA, passed down the mother's line</h2>
+  <p class="say">"Mitochondria come from the egg, so this is inherited from the <b>mother only</b>. The father's ancestry doesn't count."</p>
+
+  <figure class="board">
+    <div class="ctrl"><span style="font-weight:600;font-size:14px">Which side of the patient's family is from Venezuela?</span>
+      <div class="seg" role="group" aria-label="Side of the family from Venezuela"><button type="button" id="pedM" aria-pressed="true">Mother's side</button><button type="button" id="pedF" aria-pressed="false">Father's side only</button></div></div>
+    <svg id="ped" viewBox="0 0 640 300" role="img" aria-label="Three-generation family tree showing the variant passing from a grandmother to all her children, then on only through her daughter"></svg>
+    <figcaption id="pedOut" aria-live="polite"></figcaption>
+  </figure>
+
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Feature</th><th>What it is</th><th>Why you care</th></tr></thead>
+    <tbody>
+      <tr><td><b>Gene</b></td><td><i>MT-ND4</i>: subunit 4 of NADH dehydrogenase, a core part of respiratory <b>complex I</b></td><td>Complex I is a known target of volatile anesthetics</td></tr>
+      <tr><td><b>Change</b></td><td>m.11232T&gt;C, which swaps leucine for proline at position 158</td><td>Name it exactly when you order testing</td></tr>
+      <tr><td><b>Where</b></td><td>Mitochondrial DNA, not nuclear DNA</td><td>Maternal inheritance: ask about the mother's line</td></tr>
+      <tr><td><b>Load</b></td><td>Homoplasmic in reported cases: essentially every copy of mtDNA carries it</td><td>All of a carrier mother's children inherit it</td></tr>
+      <tr><td><b>Lab reporting</b></td><td>Often classed as a variant of uncertain significance; some labs have called it benign</td><td>It may not be reported unless you ask for it by name</td></tr>
+      <tr><td><b>Baseline</b></td><td>Reported patients were healthy before the anesthetic</td><td>Nothing on exam points to it. History is all you have</td></tr>
+    </tbody></table></div>
+
+  <div class="note"><strong>Found backwards</strong>Nobody went looking for this gene. Sanz-Pons and colleagues studied seven patients who deteriorated after general anesthesia for mostly minor procedures, and found they all shared a mitochondrial DNA haplotype containing this variant.</div>
+</section>
+
+<!-- ============ 3 MECHANISM ============ -->
+<section class="tab" id="mech" role="tabpanel" aria-labelledby="t-mech" hidden>
+  <h2>Complex I with little reserve, plus a drug that inhibits complex I</h2>
+  <p class="say">"Complex I is the front door of the electron transport chain. The variant makes the door narrower. A volatile agent narrows it more. <b>Two hits on the same door</b>, and the cells that burn the most energy run short first."</p>
+
+  <figure class="board">
+    <svg id="etc" viewBox="0 0 640 240" role="img" aria-label="Electron transport chain with complexes one to five in the inner mitochondrial membrane; complex one is highlighted as the site of both the variant and volatile anesthetic inhibition"></svg>
+    <figcaption>NADH hands its electrons to complex I. Most of the cell's ATP depends on that step.</figcaption>
+  </figure>
+
+  <style>
+  .res{display:grid;gap:10px}
+  .res .track{position:relative;height:30px;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .res .fill{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:5px 0 0 5px}
+  .res .fill.low{background:var(--bad)}
+  .res .need{position:absolute;top:0;bottom:0;left:45%;border-left:2px dashed var(--ink)}
+  .res .cap{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+  @media (prefers-reduced-motion:no-preference){.res .fill{transition:width .25s ease-out}}
+  </style>
+  <figure class="board">
+    <div class="two" style="gap:10px">
+      <div class="ctrl"><span style="font-weight:600;font-size:14px">Complex I</span>
+        <div class="seg" role="group" aria-label="Complex I"><button type="button" data-c="normal" aria-pressed="true">Normal</button><button type="button" data-c="variant" aria-pressed="false">m.11232T&gt;C</button></div></div>
+      <div class="ctrl"><span style="font-weight:600;font-size:14px">Anesthetic</span>
+        <div class="seg" role="group" aria-label="Anesthetic"><button type="button" data-a="none" aria-pressed="true">None</button><button type="button" data-a="propofol" aria-pressed="false">Propofol</button><button type="button" data-a="sevo" aria-pressed="false">Sevoflurane</button></div></div>
+    </div>
+    <div class="res">
+      <div class="track" role="img" id="resBar" aria-label="Complex I-linked energy supply"><div class="fill" id="resFill" style="width:100%"></div><div class="need"></div></div>
+      <div class="cap"><span>Complex I-linked energy supply</span><span>Dashed line: what high-demand brain tissue needs</span></div>
+    </div>
+    <figcaption id="resOut" aria-live="polite"></figcaption>
+    <figcaption><b>Concept sketch.</b> Bar lengths are illustrative, not measured values.</figcaption>
+  </figure>
+
+  <h3>What the lab work showed</h3>
+  <ul>
+    <li>Sanz-Pons and colleagues used patient fibroblasts and <b>cybrids</b>: cells that carry the patient's mitochondrial DNA in a standard nuclear background, so any difference comes from the mitochondrial genome.</li>
+    <li><b>Sevoflurane</b> markedly suppressed mitochondrial oxygen use in variant cells, hitting complex I-dependent pathways hardest.</li>
+    <li><b>Propofol</b> produced no differential effect in the same cells.</li>
+    <li>The injury lands in the <b>basal ganglia and cerebellum</b>, which matches the imaging.</li>
+  </ul>
+  <div class="note"><strong>Don't over-read the propofol result</strong>The ASA points out that propofol also inhibits complex I. The experiment showed no <i>extra</i> effect in variant cells, which is not the same as no effect. It supports propofol as the better choice. It does not make propofol free.</div>
+</section>
+
+<!-- ============ 4 SCREEN ============ -->
+<section class="tab" id="screen" role="tabpanel" aria-labelledby="t-screen" hidden>
+  <h2>The screening question is about the mother's side</h2>
+  <p class="say">"'Is anyone on your <b>mother's side</b> of the family from Venezuela?' Make it a routine preop question, and ask it kindly."</p>
+  <ol class="steps">
+    <li><div><b>Ask about maternal ancestry.</b> A patient with direct maternal Venezuelan lineage should be considered at risk (ASA/SPA). The CAS adds: ask sensitively, and ask about Carabobo state specifically.</div></li>
+    <li><div><b>Ask about past anesthetics.</b> Any personal or family history of delayed emergence or unexpected neurologic problems after anesthesia (CAS, European statement).</div></li>
+    <li><div><b>Yes or not sure: plan without a volatile agent.</b> The urgency of the procedure should inform whether to proceed before testing (ASA/SPA). Don't hold urgent surgery for a gene test.</div></li>
+    <li><div><b>Elective case: consider genetics.</b> Referral and targeted mtDNA testing are suggested for non-urgent cases with suspected risk (CAS, European statement).</div></li>
+  </ol>
+
+  <div class="two">
+    <div class="card"><span class="tag b">Does not reassure</span><ul>
+      <li>A <b>negative family history</b> of anesthetic problems does not rule out risk (ASA/SPA).</li>
+      <li>A <b>prior uneventful general anesthetic</b> does not rule out risk. Diehl and colleagues describe an affected child who had been anesthetized before.</li></ul></div>
+    <div class="card"><span class="tag g">Worth knowing</span><ul>
+      <li>In the Sanz-Pons cohort, some patients who had reacted later had uneventful anesthetics with <b>intravenous agents only</b>.</li>
+      <li>The deciding factor looks like the agent, not some patients being protected.</li></ul></div>
+  </div>
+
+  <h3>Testing</h3>
+  <ul>
+    <li><b>No bedside test is in routine use.</b> Confirmation is mitochondrial DNA sequencing of the patient, a maternal relative, or both, arranged through genetics with informed consent (ASA/SPA).</li>
+    <li><b>Name the variant on the request:</b> <span class="mono">MT-ND4 m.11232T&gt;C</span>, and ask the lab to report whether it is present or absent.</li>
+    <li>None of the statements gives a test name or a turnaround time. Set up the local pathway before you need it. Laboratory listings are on the <a href="https://mseqdr.org/T11232C">MSeqDR knowledge portal</a>.</li>
+    <li>A rapid assay was published in November 2026 (Kirwin, <i>Anesthesiology</i>). Ask genetics whether it is available to you.</li>
+    <li>The European statement does not recommend routine population-wide screening.</li>
+  </ul>
+  <div class="note good"><strong>One way to ask</strong>"We ask everyone this now. There is a rare inherited reaction to anesthesia gas that has been found in some families from Venezuela, and it passes through the mother's side. Is your mother's family from Venezuela?" This is an example for teaching; use your department's wording if it has one.</div>
+</section>
+
+<!-- ============ 5 PLAN ============ -->
+<section class="tab" id="plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+  <h2>No volatile agent. Regional or TIVA, with EEG, at the lowest dose that works</h2>
+  <p class="say">"Treat 'yes' and 'not sure' the same way: <b>no volatile agent</b>. Nobody knows a safe dose or duration, so that includes the mask induction."</p>
+
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Statement</th><th>Date</th><th>On volatiles</th><th>Technique and monitoring</th></tr></thead>
+    <tbody>
+      <tr><td><b>ASA/SPA</b> joint communication</td><td class="num">27 Jan 2026</td><td>Consider avoiding all volatile anesthetics until more is known</td><td>Regional where the patient and procedure suit; processed EEG to avoid burst suppression may be advisable</td></tr>
+      <tr><td><b>CAS</b> advisory</td><td class="num">Mar 2026</td><td>Avoid inhaled halogenated agents in suspected or confirmed risk</td><td>Consider TIVA or regional; use EEG-guided depth management</td></tr>
+      <tr><td><b>European</b> joint statement</td><td class="num">23 Mar 2026</td><td>May consider avoiding volatile agents</td><td>TIVA as the anesthetic of choice; processed EEG, NIRS and lactate may be added</td></tr>
+    </tbody></table></div>
+  <p class="sub">All three point the same way. They differ only in how firmly they say it.</p>
+
+  <h3>Drug by drug</h3>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Drug</th><th>Where it stands</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>Sevoflurane, isoflurane, desflurane</b></td><td><span class="tag b">Avoid</span> Nearly every case involved sevoflurane; the others are implicated by mechanism, not by cases</td><td>All three statements</td></tr>
+      <tr><td><b>Propofol</b></td><td><span class="tag g">Preferred</span> Use cautiously: low dose, shortest time. Safety of prolonged infusions is not known</td><td>European; ASA/SPA</td></tr>
+      <tr><td><b>Midazolam, ketamine, dexmedetomidine, short-acting opioids</b></td><td><span class="tag g">Not implicated</span> Dexmedetomidine is suggested as a way to use less propofol</td><td>ASA/SPA; European</td></tr>
+      <tr><td><b>Remimazolam</b></td><td><span class="tag">Little data</span> No experience reported in the European statement; one case report of remimazolam and remifentanil TIVA in an at-risk 6-year-old</td><td>European; Tobias 2026</td></tr>
+      <tr><td><b>Regional and neuraxial</b></td><td><span class="tag g">Consider</span> When it suits the patient and the procedure</td><td>All three statements</td></tr>
+      <tr><td><b>Nitrous oxide, succinylcholine</b></td><td><span class="tag w">Not addressed</span> No statement covers either</td><td>None</td></tr>
+    </tbody></table></div>
+
+  <h3>Depth of anesthesia</h3>
+  <ul>
+    <li>Use processed EEG and <b>avoid burst suppression</b>. A brain whose energy supply is already limited should not also be over-anesthetized.</li>
+    <li>CAS example low alarms: <span class="mono">BIS &lt; 40</span>, <span class="mono">PSi &lt; 25</span>, or any <span class="mono">suppression ratio &gt; 0</span>. These are examples, not mandated limits.</li>
+    <li>Consider cutting the dose when the index drops below the manufacturer's lower limit (CAS).</li>
+  </ul>
+
+  <h3>After the case</h3>
+  <ul>
+    <li>Monitor at-risk patients until they are back at their <b>neurocognitive baseline</b> (ASA/SPA).</li>
+    <li>If anything looks wrong, extend observation and follow acid-base status (ASA/SPA).</li>
+  </ul>
+
+  <div class="note"><strong>Practical points the statements don't cover</strong>These are common-sense steps, not published guidance. A child who would normally get a mask induction now needs an IV first, so plan for that with the family. Tell the whole room, and whoever relieves you, that this is a no-volatile case. No statement asks for MH-style flushing of the machine.</div>
+</section>
+
+<!-- ============ 6 EVENT ============ -->
+<section class="tab" id="event" role="tabpanel" aria-labelledby="t-event" hidden>
+  <h2>Failure to wake plus a rising lactate</h2>
+  <p class="say">"Any patient who is <b>not waking up hours after a routine volatile anesthetic</b>: send a lactate, and put this on your differential."</p>
+  <div class="two">
+    <div class="card"><span class="tag w">Course</span><p>An uneventful case in a healthy child or young adult. Then <b>delayed emergence over hours</b>, followed by altered mental status, new seizures, dystonia, hemiparesis or ataxia. In the worst cases, brain death.</p></div>
+    <div class="card"><span class="tag w">Labs</span><p><b>Lactic acidosis</b> out of proportion to the length of the procedure.</p></div>
+    <div class="card"><span class="tag w">Imaging</span><p>Injury in the <b>basal ganglia and cerebellum</b>, sometimes the brainstem.</p></div>
+  </div>
+
+  <h3>This is not malignant hyperthermia</h3>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th></th><th>Malignant hyperthermia</th><th>MT-ND4 m.11232T&gt;C</th></tr></thead>
+    <tbody>
+      <tr><td><b>Gene</b></td><td><i>RYR1</i> mostly</td><td><i>MT-ND4</i>, mitochondrial</td></tr>
+      <tr><td><b>Inheritance</b></td><td>Autosomal dominant</td><td>Maternal only</td></tr>
+      <tr><td><b>Target tissue</b></td><td>Skeletal muscle</td><td>Brain</td></tr>
+      <tr><td><b>Problem</b></td><td>Uncontrolled calcium release in muscle</td><td>Complex I failure, energy depletion</td></tr>
+      <tr><td><b>Triggers</b></td><td>Volatiles and succinylcholine</td><td>Volatiles; sevoflurane in nearly all cases</td></tr>
+      <tr><td><b>Timing</b></td><td>During the case</td><td>After an uneventful case, over hours</td></tr>
+      <tr><td><b>First clue</b></td><td>Rising ETCO<sub>2</sub> despite more ventilation</td><td>Doesn't wake up, then lactic acidosis</td></tr>
+      <tr><td><b>Features</b></td><td>Hyperthermia, rigidity, hyperkalemia, rhabdomyolysis</td><td>Altered mental status, seizures, dystonia, basal ganglia injury</td></tr>
+      <tr><td><b>Specific treatment</b></td><td>Dantrolene</td><td>None established</td></tr>
+    </tbody></table></div>
+
+  <h3>What the statements direct</h3>
+  <ul>
+    <li>Watch closely for delayed emergence, and involve <b>neurology and genetics early</b> if there is an unexpected neurologic outcome (CAS).</li>
+    <li>Extended observation and acid-base monitoring when a complication is suspected (ASA/SPA).</li>
+    <li><b>Report it:</b> locally, to your patient safety organization and the Anesthesia Incident Reporting System (ASA/SPA, CAS). The FDA takes reports through MedWatch.</li>
+  </ul>
+
+  <h3>What to do at the bedside</h3>
+  <p class="sub">No source specifies acute management. This list is clinical reasoning, not a published protocol.</p>
+  <ol class="steps">
+    <li><div><b>Stop the volatile agent</b> if it is still running, and switch to an intravenous technique.</div></li>
+    <li><div><b>Lactate and a blood gas now</b>, then repeat them. The acidosis is part of the diagnosis.</div></li>
+    <li><div><b>Get neuroimaging</b> instead of waiting out the delayed emergence.</div></li>
+    <li><div><b>Call the ICU, neurology and genetics.</b> Expect supportive neuroprotective care to be the whole of the treatment.</div></li>
+  </ol>
+  <div class="note bad"><strong>No antidote</strong>No statement addresses dantrolene, and there is no mechanistic reason to expect it to help: this is not a disorder of calcium release in muscle. The MH cart is not the answer. The one published adult case improved after intensive neuroprotective care and a suboccipital decompressive craniectomy.</div>
+</section>
+
+<!-- ============ 7 UNKNOWN ============ -->
+<section class="tab" id="unknown" role="tabpanel" aria-labelledby="t-unknown" hidden>
+  <h2>The recommendation is firm. The science under it is young</h2>
+  <p class="say">"We know <b>what to avoid</b>. We don't yet know how often this happens, who among the carriers gets hurt, or what the safest anesthetic is."</p>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Question</th><th>Where it stands</th></tr></thead>
+    <tbody>
+      <tr><td><b>Penetrance</b></td><td>Not all carriers have had a bad outcome (CAS). Nobody can yet tell a carrier their risk.</td></tr>
+      <tr><td><b>Incidence</b></td><td>Unknown. The systematic review lists it as an open question.</td></tr>
+      <tr><td><b>Dose and duration</b></td><td>The sevoflurane concentration and exposure time in affected patients are not known, so there is no known safe threshold (ASA).</td></tr>
+      <tr><td><b>Other volatile agents</b></td><td>Isoflurane and desflurane are implicated by mechanism, not by cases.</td></tr>
+      <tr><td><b>Is the variant the cause?</b></td><td>Patients share a mitochondrial haplotype that contains it. The systematic review calls it the leading candidate. Published letters dispute how the at-risk group should be defined.</td></tr>
+      <tr><td><b>The safest anesthetic</b></td><td>Not established (ASA/SPA).</td></tr>
+      <tr><td><b>Treatment</b></td><td>None established once injury has occurred.</td></tr>
+      <tr><td><b>Adults</b></td><td>The adult picture rests on one published case.</td></tr>
+    </tbody></table></div>
+  <div class="note cold"><strong>Mitochondrial disease in general</strong>A 2026 review of 148 case reports in genetic mitochondrial disease found complications in 42% of volatile cases and 18% of TIVA cases (Johnson and Johnson, <i>Paediatr Anaesth</i>). That is about mitochondrial disease broadly, not this variant, and case reports over-represent bad outcomes.</div>
+</section>
+
+<!-- ============ WHITEBOARD ============ -->
+<section class="tab" id="draw" role="tabpanel" aria-labelledby="t-draw" hidden>
+  <h2>Whiteboard script (~8 minutes)</h2>
+  <p>Three drawings. Each takes under a minute with a marker. Say the line in quotes as you draw.</p>
+
+  <h3>Drawing 1: the family tree (2 min)</h3>
+  <figure class="board"><svg id="ped2" viewBox="0 0 640 300" role="img" aria-label="Whiteboard version of the maternal inheritance family tree"></svg>
+    <figcaption>Grandmother at the top, a daughter and a son, then their children. Shade everyone who carries it.</figcaption></figure>
+  <ol class="steps">
+    <li><div>"Mitochondria have their own DNA, and you get all of it from the egg."</div></li>
+    <li><div>"So a mother with the variant gives it to every one of her children, sons and daughters."</div></li>
+    <li><div>"Her daughter passes it on again. Her son carries it, but his children don't get it."</div></li>
+    <li><div>Ask: <i>"Dad is from Caracas, mom is from Denver. Is the child at risk by this screen?"</i> (No. It's the mother's line.)</div></li>
+  </ol>
+
+  <h3>Drawing 2: the electron transport chain (3 min)</h3>
+  <figure class="board"><svg id="etc2" viewBox="0 0 640 240" role="img" aria-label="Whiteboard version of the electron transport chain with complex one highlighted"></svg>
+    <figcaption>A membrane, five boxes numbered I to V. Circle complex I twice: once for the variant, once for the gas.</figcaption></figure>
+  <ol class="steps">
+    <li><div>"NADH drops its electrons at complex I. That's where most of the ATP starts."</div></li>
+    <li><div>"The variant is in a core piece of complex I. It works, but with less to spare."</div></li>
+    <li><div>"Volatile agents inhibit complex I in everybody. Most of us have the reserve. These patients don't."</div></li>
+    <li><div>Ask: <i>"Which tissue runs out first?"</i> (The brain's highest-demand areas: basal ganglia and cerebellum.)</div></li>
+  </ol>
+
+  <h3>Drawing 3: the timeline (3 min)</h3>
+  <figure class="board"><svg id="tl2" viewBox="0 28 640 162" role="img" aria-label="Whiteboard version of the event timeline"></svg>
+    <figcaption>One arrow left to right. Bracket the case and write "MH happens here." Everything else is after.</figcaption></figure>
+  <ol class="steps">
+    <li><div>"The case itself is boring. Vitals fine, ETCO<sub>2</sub> fine, temperature fine."</div></li>
+    <li><div>"Then they don't wake up. Not ten minutes. Hours."</div></li>
+    <li><div>"Lactate climbs. Then seizures or dystonia, and the MRI lights up in the basal ganglia."</div></li>
+    <li><div>Ask: <i>"Do you reach for dantrolene?"</i> (No. Lactate, gas, imaging, ICU, neurology.)</div></li>
+  </ol>
+</section>
+
+<!-- ============ BOARD ============ -->
+<section class="tab" id="board" role="tabpanel" aria-labelledby="t-board" hidden>
+  <h2>Board-style questions</h2>
+  <p class="sub">Written for this talk in board format; not taken from a question bank.</p>
+
+  <div class="q">
+    <p class="qmeta">Q1 · Inheritance</p>
+    <p class="qstem">A 6-year-old is scheduled for strabismus surgery. His father was born in Venezuela. His mother and her family are from Colombia. Neither parent knows of any anesthetic problems in the family. Under current screening advice for the MT-ND4 m.11232T&gt;C variant, this child is:</p>
+    <ol class="opts" type="A">
+      <li>At risk, because either parent can pass on the variant</li>
+      <li class="ans">Not identified as at risk, because the variant is inherited through the maternal line</li>
+      <li>At risk only if his father has had an anesthetic complication</li>
+      <li>At risk until nuclear gene sequencing is negative</li>
+    </ol>
+    <details><summary>Reveal answer</summary>
+      <p><strong>B.</strong> The variant is in mitochondrial DNA, which comes from the mother. Screening asks about <i>maternal</i> Venezuelan lineage. The father's ancestry does not transmit it, and nuclear sequencing (D) would not look at mitochondrial DNA. Still ask about any personal or family history of delayed emergence.</p>
+    </details>
+  </div>
+
+  <div class="q">
+    <p class="qmeta">Q2 · Anesthetic plan</p>
+    <p class="qstem">An 8-year-old whose mother is from Carabobo state, Venezuela, needs a tonsillectomy. She had an uneventful sevoflurane anesthetic for ear tubes at age 2. No genetic testing has been done. Which plan is most appropriate?</p>
+    <ol class="opts" type="A">
+      <li>Sevoflurane, since her prior exposure was uneventful</li>
+      <li>Sevoflurane mask induction, then propofol infusion for maintenance</li>
+      <li class="ans">Intravenous induction and propofol-based TIVA with processed EEG, avoiding burst suppression</li>
+      <li>Desflurane instead of sevoflurane</li>
+    </ol>
+    <details><summary>Reveal answer</summary>
+      <p><strong>C.</strong> Direct maternal Venezuelan lineage means she is treated as at risk, and a prior uneventful anesthetic does not rule risk out. No safe volatile dose or duration is known, so a mask induction (B) is still an exposure. Desflurane (D) is implicated by mechanism. The statements favor TIVA or regional with EEG-guided depth.</p>
+    </details>
+  </div>
+
+  <div class="q">
+    <p class="qmeta">Q3 · Recognition</p>
+    <p class="qstem">A 19-year-old woman has an uneventful laparoscopic appendectomy under sevoflurane. Two hours later she is still unresponsive. Temperature is 36.9 °C, there is no rigidity, and ETCO<sub>2</sub> was normal throughout. Arterial pH is 7.21 with a lactate of 7 mmol/L. Her maternal grandmother is from Venezuela. What is the most appropriate next step?</p>
+    <ol class="opts" type="A">
+      <li>Dantrolene 2.5 mg/kg</li>
+      <li>Naloxone, then observe in PACU for two more hours</li>
+      <li class="ans">Urgent neuroimaging, ICU admission and neurology consultation</li>
+      <li>Sugammadex and a repeat train-of-four</li>
+    </ol>
+    <details><summary>Reveal answer</summary>
+      <p><strong>C.</strong> Delayed emergence over hours with lactic acidosis after an uneventful volatile anesthetic, in a patient with maternal Venezuelan lineage, fits the MT-ND4 syndrome. There are no hypermetabolic signs of MH, and dantrolene has no established role. Care is supportive: image, escalate, involve neurology and genetics, and report the case.</p>
+    </details>
+  </div>
+
+  <div class="q">
+    <p class="qmeta">Q4 · Mechanism</p>
+    <p class="qstem">The MT-ND4 m.11232T&gt;C variant is thought to increase sensitivity to sevoflurane by affecting which of the following?</p>
+    <ol class="opts" type="A">
+      <li>The ryanodine receptor of skeletal muscle</li>
+      <li class="ans">Complex I (NADH dehydrogenase) of the electron transport chain</li>
+      <li>Plasma cholinesterase</li>
+      <li>Complex IV (cytochrome c oxidase)</li>
+    </ol>
+    <details><summary>Reveal answer</summary>
+      <p><strong>B.</strong> <i>MT-ND4</i> encodes a core subunit of complex I. Volatile agents inhibit complex I, and in patient-derived cells sevoflurane suppressed complex I-linked oxygen use far more than in controls. The ryanodine receptor (A) is the MH lesion.</p>
+    </details>
+  </div>
+
+  <div class="q">
+    <p class="qmeta">Q5 · Testing</p>
+    <p class="qstem">You refer an at-risk patient for testing before elective surgery. Which instruction to the laboratory matters most?</p>
+    <ol class="opts" type="A">
+      <li>Sequence <i>RYR1</i> and <i>CACNA1S</i></li>
+      <li class="ans">Test for and report MT-ND4 m.11232T&gt;C specifically</li>
+      <li>Test the patient's father first</li>
+      <li>Arrange a muscle biopsy for contracture testing</li>
+    </ol>
+    <details><summary>Reveal answer</summary>
+      <p><strong>B.</strong> The variant is often classed as a variant of uncertain significance, so a laboratory may not report it unless asked by name. Testing is mitochondrial DNA sequencing of the patient or a maternal relative. A and D are the MH work-up; the father (C) does not transmit mitochondrial DNA.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="tab" id="src" role="tabpanel" aria-labelledby="t-src" hidden>
+  <h2>Sources</h2>
+  <h3>Society and regulator statements</h3>
+  <ul class="src">
+    <li><a href="https://pedsanesthesia.org/updated-joint-communication-from-the-asa-and-spa/">Updated joint communication from the ASA and SPA</a>, 27 January 2026; and the <a href="https://www.asahq.org/advocating-for-you/genetic-anesthesia-neurologic-mortality-risks">ASA guidance page</a>.</li>
+    <li><a href="https://www.cas.ca/CASAssets/Documents/Advocacy/Advisory-Statement-Emerging-Reports-of-Severe-Neurologic-Complications.pdf">Canadian Anesthesiologists' Society advisory statement</a>, March 2026. Published as Al Mandhari M, et al. <i>Can J Anaesth</i> 2026. <a href="https://doi.org/10.1007/s12630-026-03130-6">doi:10.1007/s12630-026-03130-6</a></li>
+    <li><a href="https://ern-euro-nmd.eu/news/joint-statement-on-anaesthesia-related-mitochondrial-pharmacogenetic-risk-in-individuals-with-venezuelan-maternal-ancestry/">European joint statement</a> (ESAIC, ESPA, ERN EURO-NMD, E-MIT), 23 March 2026.</li>
+    <li><a href="https://www.fda.gov/drugs/drug-alerts-and-statements/fda-alerts-health-care-providers-cases-neurologic-complications-general-anesthesia-linked-genetic">FDA alert</a>, 2 July 2026.</li>
+    <li><a href="https://es.euronews.com/2026/11/30/aemps-alerta-complicaciones-neurologicas-graves-pacientes-ascendencia-venezolana">AEMPS notice, as reported by Euronews</a>, 30 November 2026. The agency's own page was not reviewed.</li>
+    <li><a href="https://www.apsf.org/article/perioperative-practices-for-patients-of-venezuelan-ancestry/">APSF: Perioperative Practices for Patients of Venezuelan Ancestry</a>, March 2026.</li>
+    <li><a href="https://mseqdr.org/T11232C">MSeqDR knowledge portal for m.11232T&gt;C</a>: statements, publications and testing laboratories.</li>
+  </ul>
+  <h3>Literature</h3>
+  <ul class="src">
+    <li>Sanz-Pons J, et al. Effects of a Mitochondrial Genetic Variant on Sevoflurane Hypersensitivity. <i>Anesthesiology</i> 2026;144(6):1286-1298. <a href="https://doi.org/10.1097/ALN.0000000000006029">doi:10.1097/ALN.0000000000006029</a></li>
+    <li>Macola A, et al. Inhaled anesthetics and severe neurologic complications in individuals with Venezuelan maternal ancestry carrying the mitochondrial MT-ND4 m.11232T&gt;C variant: a systematic review. <i>J Clin Anesth</i> 2026;116:112375. <a href="https://doi.org/10.1016/j.jclinane.2026.112375">doi:10.1016/j.jclinane.2026.112375</a></li>
+    <li>Diehl T, et al. Anesthesia-Related Neurologic Risk in Patients of Venezuelan Descent: Implications for Ophthalmology. <i>Am J Ophthalmol</i> 2026;289:129-133. <a href="https://doi.org/10.1016/j.ajo.2026.05.004">doi:10.1016/j.ajo.2026.05.004</a></li>
+    <li>Arranz Chamorro I, et al. An adult case of acute encephalopathy associated with general anaesthesia and the m.11232T&gt;C MT-ND4 variant. <i>Rev Esp Anestesiol Reanim</i> 2026;73(8):502103. <a href="https://doi.org/10.1016/j.redare.2026.502103">doi:10.1016/j.redare.2026.502103</a></li>
+    <li>Méndez Martínez E, et al. Severe adverse events associated with general anesthesia with halogenated agents in patients of Venezuelan ancestry. Recommendations for clinical practice (SEDAR mtND4 Working Group). <i>Rev Esp Anestesiol Reanim</i> 2026;73(8):502167. <a href="https://doi.org/10.1016/j.redare.2026.502167">doi:10.1016/j.redare.2026.502167</a></li>
+    <li>Kirwin SM, et al. Rapid Diagnostic Assay for the Sevoflurane Hypersensitivity-related Mitochondrial ND4 Variant m.11232T&gt;C. <i>Anesthesiology</i> 2026. <a href="https://doi.org/10.1097/ALN.0000000000006399">doi:10.1097/ALN.0000000000006399</a></li>
+    <li>Tobias M, et al. Total Intravenous Anesthesia With Remimazolam and Remifentanil for Intraoperative Care of a Child With Venezuelan Heritage, at Risk for a Mitochondrial Disorder. <i>J Med Cases</i> 2026;17(8):428-431. <a href="https://doi.org/10.14740/jmc5358">doi:10.14740/jmc5358</a></li>
+    <li>Johnson BM, Johnson SC. Perianesthetic Complications in Genetic Mitochondrial Disease: A Review of Case Reports. <i>Paediatr Anaesth</i> 2026;36(10):1217-1230. <a href="https://doi.org/10.1002/pan.70257">doi:10.1002/pan.70257</a></li>
+    <li>Rosenberg H, et al. Malignant hyperthermia: a review. <i>Orphanet J Rare Dis</i> 2015;10:93. <a href="https://doi.org/10.1186/s13023-015-0310-1">doi:10.1186/s13023-015-0310-1</a></li>
+  </ul>
+  <p class="sub">Most papers were read as abstracts only; the Kirwin assay paper by title only. The three society statements were re-read on 3 December 2026. Teaching material, not a protocol: this area is moving quickly, so check the current ASA and FDA pages and your institution's guidance before you rely on it.</p>
+</section>
+<footer class="site">Anesthesia Bootcamp · Will Cohen, MD. Teaching material, not a protocol.</footer>
+</div>
+
+<script>
+{
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+function show(id,push){tabs.forEach(b=>{const on=b.getAttribute('aria-controls')===id;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});if(push)try{history.replaceState(null,'','#'+id)}catch(e){}}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.getAttribute('aria-controls'),true);window.scrollTo({top:0})}));
+document.querySelector('nav.tabs').addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;let j=null;if(e.key==='ArrowRight')j=(i+1)%tabs.length;if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;if(j!==null){tabs[j].focus();tabs[j].click();}});
+const h=location.hash.slice(1);if(h&&document.getElementById(h)&&tabs.some(b=>b.getAttribute('aria-controls')===h))show(h,false);
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k&&tabs.some(b=>b.getAttribute('aria-controls')===k))show(k,false)});
+
+/* ---------- timeline ---------- */
+function tlSVG(id){
+  return `<defs><marker id="tla${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--warn)"/></marker></defs>
+  <line x1="40" y1="90" x2="300" y2="90" stroke="var(--muted)" stroke-width="4"/>
+  <line x1="300" y1="90" x2="606" y2="90" stroke="var(--warn)" stroke-width="4" marker-end="url(#tla${id})"/>
+  <circle cx="40" cy="90" r="7" fill="var(--panel)" stroke="var(--muted)" stroke-width="3"/>
+  <circle cx="300" cy="90" r="7" fill="var(--panel)" stroke="var(--warn)" stroke-width="3"/>
+  <circle cx="420" cy="90" r="7" fill="var(--panel)" stroke="var(--warn)" stroke-width="3"/>
+  <circle cx="540" cy="90" r="7" fill="var(--panel)" stroke="var(--warn)" stroke-width="3"/>
+  <text x="170" y="48" text-anchor="middle" class="tb">Uneventful case</text><text x="170" y="64" text-anchor="middle" class="tm">volatile agent running</text>
+  <text x="360" y="48" text-anchor="middle" class="tb" style="fill:var(--warn)">Doesn't wake up</text><text x="360" y="64" text-anchor="middle" class="tm">over hours</text>
+  <text x="40" y="118" text-anchor="middle" class="tm">Induction</text>
+  <text x="300" y="118" text-anchor="middle" class="tm">Case ends</text>
+  <text x="420" y="118" text-anchor="middle" class="tb">Lactate up</text><text x="420" y="134" text-anchor="middle" class="tm">acidosis</text>
+  <text x="540" y="118" text-anchor="middle" class="tb">Seizures, dystonia</text><text x="540" y="134" text-anchor="middle" class="tm">MRI: basal ganglia,</text><text x="540" y="149" text-anchor="middle" class="tm">cerebellum</text>
+  <path d="M40 158 L40 165 L300 165 L300 158" class="s-mut" stroke-width="1.4"/>
+  <text x="170" y="182" text-anchor="middle" class="tm">Malignant hyperthermia shows up here, during the case</text>`;
+}
+document.getElementById('tl').innerHTML=tlSVG('a');
+document.getElementById('tl2').innerHTML=tlSVG('b');
+
+/* ---------- pedigree ---------- */
+function pedSVG(mode){
+  const C='var(--accent)',N='var(--panel)';
+  const sh=(x,y,sex,car)=>sex==='f'?`<circle cx="${x}" cy="${y}" r="16" fill="${car?C:N}" stroke="var(--ink)" stroke-width="1.8"/>`:`<rect x="${x-16}" y="${y-16}" width="32" height="32" fill="${car?C:N}" stroke="var(--ink)" stroke-width="1.8"/>`;
+  const ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="s-ink" stroke-width="1.6"/>`;
+  let s='';
+  s+=ln(166,50,214,50)+ln(190,50,190,100)+ln(120,100,300,100)+ln(120,100,120,134)+ln(300,100,300,134);
+  s+=ln(66,150,104,150)+ln(85,150,85,205)+ln(55,205,115,205)+ln(55,205,55,234)+ln(115,205,115,234);
+  s+=ln(316,150,354,150)+ln(335,150,335,205)+ln(305,205,365,205)+ln(305,205,305,234)+ln(365,205,365,234);
+  s+=sh(150,50,'m',0)+sh(230,50,'f',1);
+  s+=sh(50,150,'m',0)+sh(120,150,'f',1)+sh(300,150,'m',1)+sh(370,150,'f',0);
+  s+=sh(55,250,'m',1)+sh(115,250,'f',1)+sh(305,250,'m',0)+sh(365,250,'f',0);
+  s+=`<text x="254" y="46" class="tb">Grandmother</text><text x="254" y="62" class="tm">carries the variant</text>`;
+  s+=`<text x="142" y="184" class="tm">her daughter</text><text x="300" y="184" text-anchor="middle" class="tm">her son</text>`;
+  s+=`<text x="85" y="288" text-anchor="middle" class="tb">All carry it</text><text x="335" y="288" text-anchor="middle" class="tb">None carry it</text>`;
+  s+=`<circle cx="452" cy="120" r="8" fill="${C}" stroke="var(--ink)" stroke-width="1.5"/><text x="468" y="124" class="t">carries m.11232T&gt;C</text>`;
+  s+=`<circle cx="452" cy="146" r="8" fill="${N}" stroke="var(--ink)" stroke-width="1.5"/><text x="468" y="150" class="t">does not carry it</text>`;
+  s+=`<text x="444" y="176" class="tm">circle = female · square = male</text>`;
+  if(mode){const p=mode==='mother'?[115,250]:[365,250];
+    s+=`<circle cx="${p[0]}" cy="${p[1]}" r="25" fill="none" stroke="var(--warn)" stroke-width="3.5"/>`;
+    s+=`<circle cx="452" cy="202" r="9" fill="none" stroke="var(--warn)" stroke-width="3"/><text x="468" y="206" class="t">the patient</text>`;}
+  return s;
+}
+const pedMsg={mother:"Mother's side from Venezuela: the patient gets her mitochondria from her mother, who got them from her own mother. If the grandmother carries the variant, so does the patient. Treat as at risk.",
+  father:"Father's side only: the father carries his mother's variant, but fathers don't pass mitochondria on. His children don't inherit it. This is why every statement says maternal ancestry."};
+function setPed(m){document.getElementById('ped').innerHTML=pedSVG(m);document.getElementById('pedOut').textContent=pedMsg[m];
+  document.getElementById('pedM').setAttribute('aria-pressed',m==='mother');document.getElementById('pedF').setAttribute('aria-pressed',m==='father');}
+document.getElementById('pedM').addEventListener('click',()=>setPed('mother'));
+document.getElementById('pedF').addEventListener('click',()=>setPed('father'));
+setPed('mother');
+document.getElementById('ped2').innerHTML=pedSVG(null);
+
+/* ---------- electron transport chain ---------- */
+function etcSVG(id){
+  const box=(x,y,w,hh,l,hot)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" fill="${hot?'var(--warn-soft)':'var(--chalk)'}" stroke="${hot?'var(--warn)':'var(--ink)'}" stroke-width="${hot?3:1.8}"/><text x="${x+w/2}" y="${y+hh/2+7}" text-anchor="middle" class="tb" style="font-size:19px${hot?';fill:var(--warn)':''}">${l}</text>`;
+  const up=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-16}" class="s-mut" stroke-width="1.6" marker-end="url(#eh${id})"/><text x="${x}" y="${y-22}" text-anchor="middle" class="tm">H⁺</text>`;
+  return `<defs><marker id="eh${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+  <marker id="ee${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+  <text x="20" y="16" class="tb" style="fill:var(--warn)">1. The variant: complex I (highlighted) starts with less reserve</text>
+  <text x="20" y="34" class="tb" style="fill:var(--warn)">2. A volatile agent inhibits complex I further</text>
+  <rect x="20" y="104" width="600" height="40" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="215" y="84" text-anchor="middle" class="tm">intermembrane space</text>
+  <text x="330" y="226" text-anchor="middle" class="tm">matrix</text>
+  ${box(60,84,90,92,'I',true)}${box(190,120,50,50,'II')}${box(290,90,60,68,'III')}${box(400,90,60,68,'IV')}${box(525,86,60,90,'V')}
+  <path d="M150 112 L286 112" stroke="var(--accent)" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#ee${id})"/>
+  <path d="M215 120 L215 112" stroke="var(--accent)" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+  <path d="M350 112 L396 112" stroke="var(--accent)" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#ee${id})"/>
+  <text x="262" y="106" text-anchor="middle" class="tm" style="fill:var(--accent)">e⁻</text>
+  ${up(105,84)}${up(320,90)}${up(430,90)}
+  <line x1="555" y1="62" x2="555" y2="82" class="s-mut" stroke-width="1.6" marker-end="url(#eh${id})"/><text x="555" y="56" text-anchor="middle" class="tm">H⁺</text>
+  <line x1="105" y1="196" x2="105" y2="180" class="s-mut" stroke-width="1.6" marker-end="url(#eh${id})"/><text x="105" y="212" text-anchor="middle" class="tb">NADH</text>
+  <line x1="215" y1="190" x2="215" y2="174" class="s-mut" stroke-width="1.6" marker-end="url(#eh${id})"/><text x="215" y="206" text-anchor="middle" class="tm">FADH₂</text>
+  <text x="430" y="178" text-anchor="middle" class="tm">O₂ → H₂O</text>
+  <text x="555" y="196" text-anchor="middle" class="tb">ADP → ATP</text>`;
+}
+document.getElementById('etc').innerHTML=etcSVG('a');
+document.getElementById('etc2').innerHTML=etcSVG('b');
+
+/* ---------- reserve sketch (illustrative values only) ---------- */
+const RES={normal:{none:[100,"Normal complex I, no anesthetic: plenty of reserve above what the brain needs."],
+  propofol:[86,"Propofol also inhibits complex I to some degree (ASA). With normal reserve there is room to spare."],
+  sevo:[76,"Volatile agents inhibit complex I in everyone. With normal reserve there is still room to spare."]},
+ variant:{none:[70,"Less reserve, but enough for daily life. The patient looks healthy and has no symptoms."],
+  propofol:[60,"In patient cells, propofol had no extra effect compared with normal cells (Sanz-Pons). That is 'no differential effect', not 'no effect'."],
+  sevo:[28,"In patient cells, sevoflurane suppressed complex I-linked oxygen use far more than in normal cells. The working model: energy supply drops below what the basal ganglia and cerebellum can tolerate."]}};
+let rc='normal',ra='none';
+function updRes(){const [v,m]=RES[rc][ra];const f=document.getElementById('resFill');f.style.width=v+'%';f.classList.toggle('low',v<45);
+  document.getElementById('resOut').textContent=m;
+  document.getElementById('resBar').setAttribute('aria-label','Complex I-linked energy supply: '+(v<45?'below':'above')+' what high-demand brain tissue needs');
+  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===rc));
+  document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===ra));}
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{rc=b.dataset.c;updRes()}));
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{ra=b.dataset.a;updRes()}));
+updRes();
+}
+</script>
+<!-- bootcamp-mirror -->
+<div class="bc-float">
+<a href="/" class="bc-back" aria-label="Back to Anesthesia Bootcamp">&larr; Bootcamp</a>
+<button type="button" class="bc-theme-btn" data-theme-toggle aria-label="Theme"></button>
+</div>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});</script>
+<!-- /bootcamp-mirror -->
+</body>
+</html>
